@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Multi-Branch Point of Sale | System Architecture</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f5f5;
+      --ink: #2d3142;
+      --muted: #4f5d75;
+      --soft: #5a6580;
+      --rule: rgba(45, 49, 66, 0.16);
+      --accent: #bf4520;
+      --link: #2e5aa8;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { background: var(--paper); }
+
+    body {
+      margin: 0;
+      padding: 28px;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Geist", "Aptos", "Segoe UI", system-ui, sans-serif;
+    }
+
+    main {
+      width: min(100%, 1800px);
+      margin: 0 auto;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    @page { size: landscape; margin: 10mm; }
+
+    @media print {
+      body { padding: 0; }
+      main { width: 100%; }
+      svg { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1100" role="img" aria-labelledby="pos-title pos-desc">
+      <title id="pos-title">Multi-Branch Point of Sale System Architecture</title>
+      <desc id="pos-desc">Architecture diagram showing two offline-first POS branches syncing orders and inventory with AWS, then exporting finalized transactions through an S3, Glue, and Athena analytics pipeline.</desc>
+      <defs>
+        <marker id="pos-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0 0 L8 4 L0 8 Z" fill="#4f5d75"/>
+        </marker>
+        <marker id="pos-arrow-link" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0 0 L8 4 L0 8 Z" fill="#2e5aa8"/>
+        </marker>
+        <marker id="pos-arrow-reverse" markerWidth="8" markerHeight="8" refX="1" refY="4" orient="auto">
+          <path d="M8 0 L0 4 L8 8 Z" fill="#2e5aa8"/>
+        </marker>
+      </defs>
+
+      <rect width="1800" height="1100" fill="#f5f5f5"/>
+
+      <text x="56" y="72" fill="#2d3142" font-family="'Instrument Serif', Georgia, serif" font-size="42">Multi-Branch Point of Sale</text>
+      <text x="58" y="108" fill="#4f5d75" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="15">System architecture · Data synchronization &amp; branch revenue analytics</text>
+      <path d="M58 127 H270" stroke="#bf4520" stroke-width="3"/>
+      <text x="1742" y="62" text-anchor="end" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="10" letter-spacing="1.2">AWS LEARNER LAB</text>
+      <text x="1742" y="84" text-anchor="end" fill="#2d3142" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="15" font-weight="600">us-east-1 <tspan fill="#bfc0c0">/</tspan> LabRole</text>
+
+      <!-- Store clients -->
+      <rect x="48" y="166" width="414" height="575" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.20)" stroke-width="1"/>
+      <rect x="66" y="157" width="240" height="18" fill="#f5f5f5"/>
+      <text x="70" y="170" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="10" font-weight="500" letter-spacing="1.4">STORE BRANCHES · OFFLINE-FIRST</text>
+      <text x="72" y="202" fill="#4f5d75" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="12">Checkout remains available offline.</text>
+
+      <rect x="68" y="224" width="374" height="218" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.18)" stroke-width="1"/>
+      <text x="88" y="251" fill="#2d3142" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="14" font-weight="600">Branch 1 <tspan fill="#5a6580" font-weight="400">/ Store A</tspan></text>
+      <text x="420" y="251" text-anchor="end" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="9" letter-spacing="0.8">EDGE CLIENT</text>
+      <rect x="86" y="276" width="146" height="128" rx="5" fill="rgba(79,93,117,0.06)" stroke="#5a6580" stroke-width="1"/>
+      <rect x="280" y="276" width="144" height="128" rx="5" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+      <rect x="99" y="290" width="27" height="14" rx="2" fill="none" stroke="rgba(90,101,128,0.55)"/>
+      <text x="112.5" y="300" text-anchor="middle" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="7" letter-spacing="0.5">APP</text>
+      <path d="M145 292 H173 V309 H145 Z M141 313 H177" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-linecap="round"/>
+      <text x="159" y="345" text-anchor="middle" fill="#2d3142" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="13" font-weight="600">Web POS App</text>
+      <text x="159" y="366" text-anchor="middle" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="9">Browser</text>
+      <text x="159" y="387" text-anchor="middle" fill="#4f5d75" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="10">Checkout · receipts</text>
+      <rect x="293" y="290" width="37" height="14" rx="2" fill="none" stroke="rgba(79,93,117,0.55)"/>
+      <text x="311.5" y="300" text-anchor="middle" fill="#4f5d75" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="7" letter-spacing="0.4">LOCAL DB</text>
+      <ellipse cx="350" cy="302" rx="14" ry="5" fill="none" stroke="#4f5d75" stroke-width="1.3"/>
+      <path d="M336 302 V316 C336 322 364 322 364 316 V302 M336 309 C336 315 364 315 364 309" fill="none" stroke="#4f5d75" stroke-width="1.3"/>
+      <text x="352" y="345" text-anchor="middle" fill="#2d3142" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="13" font-weight="600">IndexedDB</text>
+      <text x="352" y="366" text-anchor="middle" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="9">Offline queue</text>
+      <text x="352" y="387" text-anchor="middle" fill="#4f5d75" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="10">Product cache</text>
+
+      <rect x="68" y="464" width="374" height="218" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.18)" stroke-width="1"/>
+      <text x="88" y="491" fill="#2d3142" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="14" font-weight="600">Branch 2 <tspan fill="#5a6580" font-weight="400">/ Store B</tspan></text>
+      <text x="420" y="491" text-anchor="end" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="9" letter-spacing="0.8">EDGE CLIENT</text>
+      <rect x="86" y="516" width="146" height="128" rx="5" fill="rgba(79,93,117,0.06)" stroke="#5a6580" stroke-width="1"/>
+      <rect x="280" y="516" width="144" height="128" rx="5" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="1"/>
+      <rect x="99" y="530" width="27" height="14" rx="2" fill="none" stroke="rgba(90,101,128,0.55)"/>
+      <text x="112.5" y="540" text-anchor="middle" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="7" letter-spacing="0.5">APP</text>
+      <path d="M145 532 H173 V549 H145 Z M141 553 H177" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-linecap="round"/>
+      <text x="159" y="585" text-anchor="middle" fill="#2d3142" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="13" font-weight="600">Web POS App</text>
+      <text x="159" y="606" text-anchor="middle" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="9">Browser</text>
+      <text x="159" y="627" text-anchor="middle" fill="#4f5d75" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="10">Checkout · receipts</text>
+      <rect x="293" y="530" width="37" height="14" rx="2" fill="none" stroke="rgba(79,93,117,0.55)"/>
+      <text x="311.5" y="540" text-anchor="middle" fill="#4f5d75" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="7" letter-spacing="0.4">LOCAL DB</text>
+      <ellipse cx="350" cy="542" rx="14" ry="5" fill="none" stroke="#4f5d75" stroke-width="1.3"/>
+      <path d="M336 542 V556 C336 562 364 562 364 556 V542 M336 549 C336 555 364 555 364 549" fill="none" stroke="#4f5d75" stroke-width="1.3"/>
+      <text x="352" y="585" text-anchor="middle" fill="#2d3142" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="13" font-weight="600">IndexedDB</text>
+      <text x="352" y="606" text-anchor="middle" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="9">Offline queue</text>
+      <text x="352" y="627" text-anchor="middle" fill="#4f5d75" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="10">Product cache</text>
+      <text x="88" y="718" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="9" letter-spacing="0.6">ONLINE → BATCH SYNC ON RECONNECT</text>
+
+      <!-- Connectors are drawn before the AWS service nodes. -->
+      <path d="M232 339 H280" fill="none" stroke="#2e5aa8" stroke-width="1.6" marker-end="url(#pos-arrow-link)"/>
+      <path d="M280 355 H232" fill="none" stroke="#2e5aa8" stroke-width="1.6" marker-end="url(#pos-arrow-link)"/>
+      <path d="M232 579 H280" fill="none" stroke="#2e5aa8" stroke-width="1.6" marker-end="url(#pos-arrow-link)"/>
+      <path d="M280 595 H232" fill="none" stroke="#2e5aa8" stroke-width="1.6" marker-end="url(#pos-arrow-link)"/>
+      <path d="M424 376 H480 Q488 376 488 368 V363 H575" fill="none" stroke="#2e5aa8" stroke-width="1.6" marker-end="url(#pos-arrow-link)"/>
+      <path d="M424 616 H500 Q508 616 508 608 V424 Q508 416 516 416 H575" fill="none" stroke="#2e5aa8" stroke-width="1.6" marker-end="url(#pos-arrow-link)"/>
+      <path d="M760 403 H860" fill="none" stroke="#2e5aa8" stroke-width="1.8" marker-end="url(#pos-arrow-link)"/>
+      <path d="M1120 392 H1240" fill="none" stroke="#2e5aa8" stroke-width="1.6" marker-end="url(#pos-arrow-link)"/>
+      <path d="M1240 418 H1120" fill="none" stroke="#2e5aa8" stroke-width="1.6" marker-end="url(#pos-arrow-reverse)"/>
+      <path d="M1458 530 V650 Q1458 658 1450 658 H693 Q685 658 685 666 V706" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#pos-arrow)"/>
+      <path d="M800 773 H870" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#pos-arrow)"/>
+      <path d="M1060 773 H1135" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#pos-arrow)"/>
+      <path d="M1355 773 H1430" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#pos-arrow)"/>
+      <path d="M1430 809 H1355" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#pos-arrow)"/>
+      <path d="M1540 835 V877 Q1540 885 1532 885 H973 Q965 885 965 877 V835" fill="none" stroke="#4f5d75" stroke-width="1.3" marker-end="url(#pos-arrow)"/>
+
+      <!-- AWS region and service tiers -->
+      <rect x="490" y="142" width="1260" height="858" rx="8" fill="none" stroke="rgba(45,49,66,0.40)" stroke-width="1.2" stroke-dasharray="6 5"/>
+      <rect x="515" y="132" width="470" height="20" fill="#f5f5f5"/>
+      <text x="522" y="147" fill="#2d3142" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="14" font-weight="600">AWS Cloud</text>
+      <text x="622" y="147" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="9" letter-spacing="0.8">REGION: US-EAST-1</text>
+      <text x="852" y="147" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="9" letter-spacing="0.8">IAM ROLE: LABROLE</text>
+
+      <rect x="520" y="192" width="1200" height="378" rx="8" fill="rgba(45,49,66,0.025)" stroke="rgba(45,49,66,0.14)" stroke-width="1"/>
+      <rect x="542" y="183" width="322" height="18" fill="#f5f5f5"/>
+      <text x="548" y="197" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="10" font-weight="500" letter-spacing="1.1">01 / REAL-TIME SYNC &amp; INVENTORY CONFLICTS</text>
+
+      <rect x="575" y="335" width="185" height="140" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.1"/>
+      <rect x="592" y="352" width="33" height="14" rx="2" fill="none" stroke="rgba(45,49,66,0.45)"/>
+      <text x="608.5" y="362" text-anchor="middle" fill="#4f5d75" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="7" letter-spacing="0.4">REST</text>
+      <path d="M640 354 H664 L674 364 V384 H640 Z M664 354 V364 H674 M645 370 H668 M645 377 H663" fill="none" stroke="#4f5d75" stroke-width="1.3" stroke-linejoin="round"/>
+      <text x="667" y="410" text-anchor="middle" fill="#2d3142" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="14" font-weight="600">Amazon API Gateway</text>
+      <text x="667" y="432" text-anchor="middle" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="9">REST API · batch invoices</text>
+      <text x="667" y="451" text-anchor="middle" fill="#4f5d75" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="10">Inventory update requests</text>
+
+      <rect x="860" y="335" width="260" height="140" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1.4"/>
+      <rect x="878" y="352" width="55" height="14" rx="2" fill="none" stroke="rgba(191,69,32,0.55)"/>
+      <text x="905.5" y="362" text-anchor="middle" fill="#bf4520" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="7" letter-spacing="0.4">LAMBDA</text>
+      <path d="M952 352 L943 369 H953 L947 384 L966 363 H956 L962 352 Z" fill="none" stroke="#bf4520" stroke-width="1.4" stroke-linejoin="round"/>
+      <text x="990" y="409" text-anchor="middle" fill="#2d3142" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="14" font-weight="600">Sync &amp; Conflict Resolution</text>
+      <text x="990" y="429" text-anchor="middle" fill="#2d3142" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="14" font-weight="600">Function</text>
+      <text x="990" y="449" text-anchor="middle" fill="#4f5d75" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="9">IAM: LabRole</text>
+      <text x="990" y="465" text-anchor="middle" fill="#5a6580" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="9.5">Optimistic Locking / Version Check</text>
+
+      <rect x="1240" y="282" width="440" height="262" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.1"/>
+      <path d="M1260 301 H1281 L1290 310 V328 H1260 Z M1281 301 V310 H1290 M1265 317 H1285" fill="none" stroke="#4f5d75" stroke-width="1.3" stroke-linejoin="round"/>
+      <text x="1300" y="319" fill="#2d3142" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="14" font-weight="600">Amazon DynamoDB</text>
+      <text x="1658" y="319" text-anchor="end" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="8.5">OPERATIONAL DATA</text>
+      <rect x="1260" y="339" width="400" height="82" rx="4" fill="rgba(45,49,66,0.025)" stroke="rgba(45,49,66,0.16)"/>
+      <text x="1276" y="362" fill="#2d3142" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="12" font-weight="600">Inventory</text>
+      <text x="1644" y="362" text-anchor="end" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="8">TABLE</text>
+      <text x="1276" y="386" fill="#4f5d75" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="9">PK: branch_id · SK: product_id</text>
+      <text x="1276" y="405" fill="#4f5d75" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="9">stock_qty · version</text>
+      <rect x="1260" y="434" width="400" height="92" rx="4" fill="rgba(45,49,66,0.025)" stroke="rgba(45,49,66,0.16)"/>
+      <text x="1276" y="457" fill="#2d3142" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="12" font-weight="600">Orders</text>
+      <text x="1644" y="457" text-anchor="end" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="8">TABLE</text>
+      <text x="1276" y="481" fill="#4f5d75" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="9">PK: branch_id · SK: order_id</text>
+      <text x="1276" y="500" fill="#4f5d75" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="9">items · total_amount · sync_status</text>
+
+      <!-- Numbered flow badges and connector annotations -->
+      <circle cx="256" cy="324" r="11" fill="#2e5aa8" stroke="#f5f5f5" stroke-width="2"/>
+      <text x="256" y="328" text-anchor="middle" fill="#ffffff" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="9" font-weight="600">1</text>
+      <circle cx="256" cy="564" r="11" fill="#2e5aa8" stroke="#f5f5f5" stroke-width="2"/>
+      <text x="256" y="568" text-anchor="middle" fill="#ffffff" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="9" font-weight="600">1</text>
+      <circle cx="532" cy="336" r="11" fill="#2e5aa8" stroke="#f5f5f5" stroke-width="2"/>
+      <text x="532" y="340" text-anchor="middle" fill="#ffffff" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="9" font-weight="600">2</text>
+      <circle cx="532" cy="452" r="11" fill="#2e5aa8" stroke="#f5f5f5" stroke-width="2"/>
+      <text x="532" y="456" text-anchor="middle" fill="#ffffff" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="9" font-weight="600">2</text>
+      <circle cx="810" cy="369" r="11" fill="#2e5aa8" stroke="#f5f5f5" stroke-width="2"/>
+      <text x="810" y="373" text-anchor="middle" fill="#ffffff" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="9" font-weight="600">3</text>
+      <circle cx="1180" cy="369" r="11" fill="#2e5aa8" stroke="#f5f5f5" stroke-width="2"/>
+      <text x="1180" y="373" text-anchor="middle" fill="#ffffff" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="9" font-weight="600">4</text>
+      <rect x="785" y="380" width="50" height="13" rx="2" fill="#f5f5f5"/>
+      <text x="810" y="390" text-anchor="middle" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="8" letter-spacing="0.5">INVOKE</text>
+
+      <!-- Branch revenue analytics -->
+      <rect x="520" y="600" width="1200" height="316" rx="8" fill="rgba(45,49,66,0.025)" stroke="rgba(45,49,66,0.14)" stroke-width="1"/>
+      <rect x="542" y="591" width="302" height="18" fill="#f5f5f5"/>
+      <text x="548" y="605" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="10" font-weight="500" letter-spacing="1.1">02 / BRANCH REVENUE ANALYTICS</text>
+
+      <rect x="580" y="706" width="220" height="130" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.1"/>
+      <rect x="596" y="721" width="49" height="14" rx="2" fill="none" stroke="rgba(45,49,66,0.45)"/>
+      <text x="620.5" y="731" text-anchor="middle" fill="#4f5d75" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="7" letter-spacing="0.3">LAMBDA</text>
+      <path d="M660 720 L651 737 H661 L655 752 L674 731 H664 L670 720 Z" fill="none" stroke="#4f5d75" stroke-width="1.3" stroke-linejoin="round"/>
+      <text x="690" y="774" text-anchor="middle" fill="#2d3142" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="13" font-weight="600">Data Exporter</text>
+      <text x="690" y="794" text-anchor="middle" fill="#2d3142" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="13" font-weight="600">/ Stream Processor</text>
+      <text x="690" y="814" text-anchor="middle" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="9">IAM: LabRole</text>
+
+      <rect x="870" y="706" width="190" height="130" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.1"/>
+      <path d="M892 727 H916 L924 735 V753 H892 Z M916 727 V735 H924 M898 741 H917 M898 747 H913" fill="none" stroke="#4f5d75" stroke-width="1.3" stroke-linejoin="round"/>
+      <text x="965" y="774" text-anchor="middle" fill="#2d3142" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="13" font-weight="600">Amazon S3</text>
+      <text x="965" y="795" text-anchor="middle" fill="#4f5d75" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="11">POS Data Lake Bucket</text>
+      <text x="965" y="815" text-anchor="middle" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="8.5">sales history · branch partitions</text>
+
+      <rect x="1135" y="706" width="220" height="130" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.1"/>
+      <path d="M1153 728 H1178 V751 H1153 Z M1158 733 H1173 M1158 739 H1173 M1158 745 H1168" fill="none" stroke="#4f5d75" stroke-width="1.3"/>
+      <text x="1245" y="774" text-anchor="middle" fill="#2d3142" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="13" font-weight="600">AWS Glue</text>
+      <text x="1245" y="795" text-anchor="middle" fill="#4f5d75" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="10.5">Crawler &amp; Data Catalog</text>
+      <text x="1245" y="815" text-anchor="middle" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="8.5">automatic S3 schema discovery</text>
+
+      <rect x="1430" y="706" width="230" height="130" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.1"/>
+      <path d="M1450 728 H1475 V752 H1450 Z M1455 734 H1470 M1455 740 H1467 M1455 746 H1472" fill="none" stroke="#4f5d75" stroke-width="1.3"/>
+      <text x="1545" y="774" text-anchor="middle" fill="#2d3142" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="13" font-weight="600">Amazon Athena</text>
+      <text x="1545" y="795" text-anchor="middle" fill="#4f5d75" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="11">Serverless SQL Analytics</text>
+      <text x="1545" y="815" text-anchor="middle" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="8.5">revenue reports by branch</text>
+
+      <circle cx="835" cy="728" r="11" fill="#4f5d75" stroke="#f5f5f5" stroke-width="2"/>
+      <text x="835" y="732" text-anchor="middle" fill="#ffffff" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="9" font-weight="600">5</text>
+      <rect x="810" y="743" width="50" height="13" rx="2" fill="#f5f5f5"/>
+      <text x="835" y="753" text-anchor="middle" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="8" letter-spacing="0.4">EXPORT</text>
+      <circle cx="1097" cy="728" r="11" fill="#4f5d75" stroke="#f5f5f5" stroke-width="2"/>
+      <text x="1097" y="732" text-anchor="middle" fill="#ffffff" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="9" font-weight="600">6</text>
+      <rect x="1072" y="743" width="50" height="13" rx="2" fill="#f5f5f5"/>
+      <text x="1097" y="753" text-anchor="middle" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="8" letter-spacing="0.3">CRAWL</text>
+      <rect x="1365" y="747" width="55" height="13" rx="2" fill="#f5f5f5"/>
+      <text x="1392.5" y="757" text-anchor="middle" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="8" letter-spacing="0.2">CATALOG</text>
+      <circle cx="1217" cy="852" r="11" fill="#4f5d75" stroke="#f5f5f5" stroke-width="2"/>
+      <text x="1217" y="856" text-anchor="middle" fill="#ffffff" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="9" font-weight="600">7</text>
+      <rect x="1178" y="863" width="78" height="13" rx="2" fill="#f5f5f5"/>
+      <text x="1217" y="873" text-anchor="middle" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="8" letter-spacing="0.2">REPORT QUERY</text>
+      <rect x="978" y="630" width="104" height="13" rx="2" fill="#f5f5f5"/>
+      <text x="1030" y="640" text-anchor="middle" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="8" letter-spacing="0.1">FINALIZED TXNS</text>
+
+      <!-- Observability -->
+      <rect x="548" y="934" width="1148" height="44" rx="5" fill="rgba(45,49,66,0.035)" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
+      <circle cx="574" cy="956" r="11" fill="none" stroke="#4f5d75" stroke-width="1.2"/>
+      <path d="M563 956 H568 L571 950 L576 962 L580 954 H585" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-linejoin="round"/>
+      <text x="600" y="953" fill="#2d3142" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="12" font-weight="600">Amazon CloudWatch</text>
+      <text x="600" y="969" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="8.5">LOGS &amp; METRICS</text>
+      <line x1="800" y1="945" x2="800" y2="967" stroke="rgba(45,49,66,0.18)"/>
+      <text x="824" y="961" fill="#4f5d75" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="11">Monitors Lambda functions and API Gateway</text>
+      <text x="1674" y="960" text-anchor="end" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="8">OBSERVABILITY</text>
+
+      <!-- Legend outside the architecture canvas -->
+      <line x1="56" y1="1020" x2="1744" y2="1020" stroke="rgba(45,49,66,0.16)" stroke-width="1"/>
+      <text x="58" y="1052" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="9" font-weight="500" letter-spacing="1.2">LEGEND</text>
+      <line x1="142" y1="1048" x2="198" y2="1048" stroke="#2e5aa8" stroke-width="2" marker-end="url(#pos-arrow-link)"/>
+      <text x="210" y="1052" fill="#2d3142" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="11">Sync flow · local queue, API &amp; inventory</text>
+      <line x1="500" y1="1048" x2="556" y2="1048" stroke="#4f5d75" stroke-width="2" marker-end="url(#pos-arrow)"/>
+      <text x="568" y="1052" fill="#2d3142" font-family="'Geist', 'Aptos', 'Segoe UI', sans-serif" font-size="11">Analytics flow · export, catalog &amp; reporting</text>
+      <text x="1742" y="1052" text-anchor="end" fill="#5a6580" font-family="'Geist Mono', 'Cascadia Code', Consolas, monospace" font-size="9">POS · DATA SYNCHRONIZATION · ARCHITECTURE</text>
+    </svg>
+  </main>
+</body>
+</html>
