@@ -8,8 +8,8 @@
 
 ## Tuần 1: Khởi tạo đề tài, Thiết kế kiến trúc & Hạ tầng nền tảng (10/12/2026 – 11/12/2026)
 
-* **Tổng thời gian thực hiện:** **8.0 giờ**
-* **Môi trường AWS:** Account `3814-9214-1808` | Region `us-east-1` | Chi phí: **`$0.00 / $50.00`**
+- **Tổng thời gian thực hiện:** **8.0 giờ**
+- **Môi trường AWS:** Account `3814-9214-1808` | Region `us-east-1` | Chi phí: **`$0.00 / $50.00`**
 
 ### 1. Phân bổ thời gian thực hiện (8.0 giờ)
 | Ngày | Khung giờ | Công việc thực hiện | Thời lượng |
@@ -23,12 +23,43 @@
 | **Tổng cộng** | | **Hoàn thành mục tiêu Tuần 1** | **8.0 giờ** |
 
 ### 2. Kết quả & Minh chứng (`evidence/week1/`)
-* **Kiến trúc hệ thống:** [00_architecture_diagram.png](evidence/week1/00_architecture_diagram.png)
-* **Phân quyền & Ngân sách Lab:** [01_lab_budget.png](evidence/week1/01_lab_budget.png), [02_iam_labrole.png](evidence/week1/02_iam_labrole.png)
-* **Hạ tầng lưu trữ (Tags `Project: MultiBranch-POS`, `Owner: 24110017`):**
-  * S3 Data Lake (`pos-multibranch-datalake-24110017`): [03_s3_bucket_tags.png](evidence/week1/03_s3_bucket_tags.png)
-  * DynamoDB `Inventory` & `Orders` (On-demand): [04_dynamodb_inventory.png](evidence/week1/04_dynamodb_inventory.png), [05_dynamodb_orders.png](evidence/week1/05_dynamodb_orders.png)
+- **Kiến trúc hệ thống:** [00_architecture_diagram.png](evidence/week1/00_architecture_diagram.png)
+- **Phân quyền & Ngân sách Lab:** [01_lab_budget.png](evidence/week1/01_lab_budget.png), [02_iam_labrole.png](evidence/week1/02_iam_labrole.png)
+- **Hạ tầng lưu trữ (Tags `Project: MultiBranch-POS`, `Owner: 24110017`):**
+  - S3 Data Lake (`pos-multibranch-datalake-24110017`): [03_s3_bucket_tags.png](evidence/week1/03_s3_bucket_tags.png)
+  - DynamoDB `Inventory` & `Orders` (On-demand): [04_dynamodb_inventory.png](evidence/week1/04_dynamodb_inventory.png), [05_dynamodb_orders.png](evidence/week1/05_dynamodb_orders.png)
 
 ### 3. Kế hoạch Tuần 2
-* Xây dựng giao diện Web POS mô phỏng 2 chi nhánh (Store A & Store B) tích hợp lưu trữ Offline bằng IndexedDB.
-* Viết hàm AWS Lambda (Python) xử lý API đồng bộ đơn hàng và kiểm tra xung đột tồn kho (Optimistic Locking) với DynamoDB.
+- Xây dựng giao diện Web POS mô phỏng 2 chi nhánh (Store A & Store B) tích hợp lưu trữ Offline bằng IndexedDB.
+- Viết hàm AWS Lambda (Python) xử lý API đồng bộ đơn hàng và kiểm tra xung đột tồn kho (Optimistic Locking) với DynamoDB.
+
+---
+
+## Tuần 2: Backend Sync API, Offline-First Web POS & Kiểm thử xung đột (17/12/2026 – 18/12/2026)
+
+- **Tổng thời gian thực hiện:** **8.0 giờ** (Lũy kế: **16.0 giờ**)
+- **Tuân thủ hạ tầng:** Region `us-east-1` | IAM Role: `LabRole` | Tags: `Project=MultiBranch-POS`, `Owner=24110017`
+
+### 1. Phân bổ thời gian thực hiện & Commit GitHub (8.0 giờ)
+| Giai đoạn | Hạng mục công việc | Thời lượng | Commit GitHub | Minh chứng |
+| :--- | :--- | :---: | :--- | :--- |
+| Giai đoạn 1 | Viết `backend/lambda_sync.py`, triển khai Lambda `pos-sync-handler` (Python, Optimistic Locking + DynamoDB Transaction), gắn `LabRole` & Tags | **2.0 giờ** | [`b35b220`](https://github.com/ProH279/aws-multibranch-pos-sync/commit/b35b220) | [02_lambda_config_tags.png](evidence/week2/02_lambda_config_tags.png) |
+| Giai đoạn 1 | Chạy Test Event `SeedData` nạp 10 sản phẩm mẫu (`STORE_A`, `STORE_B`, `version=1`) vào bảng DynamoDB `Inventory` | **1.0 giờ** | [`b35b220`](https://github.com/ProH279/aws-multibranch-pos-sync/commit/b35b220) | [01_dynamodb_inventory_seeded.png](evidence/week2/01_dynamodb_inventory_seeded.png) |
+| Giai đoạn 2 | Tạo HTTP API Gateway `pos-sync-api`, cấu hình routes `GET /products` & `POST /sync/orders`, bật CORS | **2.0 giờ** | [`9810ced`](https://github.com/ProH279/aws-multibranch-pos-sync/commit/9810ced) | [03a_apigateway_routes.png](evidence/week2/03a_apigateway_routes.png)<br>[03b_apigateway_cors_url.png](evidence/week2/03b_apigateway_cors_url.png) |
+| Giai đoạn 2 | Kiểm thử endpoint `GET /products?branch_id=STORE_A` trên trình duyệt trả về JSON 5 sản phẩm | **0.5 giờ** | [`9810ced`](https://github.com/ProH279/aws-multibranch-pos-sync/commit/9810ced) | [04_api_test_get_products.png](evidence/week2/04_api_test_get_products.png) |
+| Giai đoạn 3 | Xây dựng giao diện Web POS Offline-first (`frontend/index.html`) sử dụng IndexedDB queue & kết nối API Gateway | **1.5 giờ** | [`7ddd084`](https://github.com/ProH279/aws-multibranch-pos-sync/commit/7ddd084) | [frontend/index.html](frontend/index.html) |
+| Giai đoạn 3 | Kiểm thử đồng bộ Online/Offline (`PENDING` → `SYNCED`) & kịch bản xung đột `409 CONFLICT` (2 tab trình duyệt), hoàn thiện `WORKLOG.md` | **1.0 giờ** | *(commit docs cuối)* | [05_web_pos_synced.png](evidence/week2/05_web_pos_synced.png)<br>[06_web_pos_conflict_409.png](evidence/week2/06_web_pos_conflict_409.png) |
+| **Tổng cộng** | **Hoàn thành mục tiêu Tuần 2** | **8.0 giờ** | | |
+
+### 2. Thông số triển khai Backend
+- **Lambda Function:** `pos-sync-handler` (`us-east-1`, `LabRole`)
+- **API Gateway (HTTP API):** `pos-sync-api`
+- **Invoke URL:** `https://6shvzatwd3.execute-api.us-east-1.amazonaws.com`
+- **Routes:** `GET /products?branch_id=<STORE_A|STORE_B>` và `POST /sync/orders`
+- **Database:** DynamoDB `Inventory` (10 items seeded, `version=1`) & `Orders`
+
+### 3. Ghi chú kỹ thuật
+- Khắc phục lỗi `iam:CreateRole` trên AWS Academy Learner Lab bằng cách chọn `Use an existing role -> LabRole` trong mục **Additional settings -> Execution role** của Lambda.
+- Cấu hình CORS (`Access-Control-Allow-Origin: *`, `Access-Control-Allow-Headers: content-type`, methods `GET, POST, OPTIONS`) cho phép Web POS client gọi API từ `http://localhost:8000`.
+- Khắc phục lỗi `ERR_TIMED_OUT` khi gọi endpoint `execute-api.us-east-1.amazonaws.com` (bị treo bước TLS handshake do mạng hiện tại) bằng cách bật Cloudflare WARP (`Traffic and DNS (UDP)`).
+- Kiểm thử thành công Optimistic Locking: 2 tab trình duyệt gửi đơn cùng `version` của sản phẩm `P002` — đơn đầu `SYNCED` (tồn kho giảm từ `15` xuống `14`, tăng lên `v2`), đơn sau bị từ chối với mã `409 CONFLICT`.
