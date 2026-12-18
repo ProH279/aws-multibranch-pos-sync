@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multi-Branch POS Sync (AWS Serverless)</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 20px; background: #f4f6f9; color: #1f2937; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; background: #fff; padding: 16px 20px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 16px; }
+    .header h1 { margin: 0; font-size: 20px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    select, button { padding: 8px 14px; border-radius: 6px; border: 1px solid #d1d5db; font-size: 14px; cursor: pointer; }
+    button { background: #2563eb; color: #fff; border: none; font-weight: 500; }
+    button:hover { background: #1d4ed8; }
+    button.secondary { background: #4b5563; }
+    button.success { background: #16a34a; }
+    button.danger { background: #dc2626; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .online { background: #dcfce7; color: #166534; }
+    .offline { background: #fee2e2; color: #991b1b; }
+    .grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: #fff; padding: 16px 20px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 16px; }
+    .card h2 { margin: 0 0 12px; font-size: 16px; }
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+    .product-item { border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .product-item .name { font-weight: 600; }
+    .product-item .meta { font-size: 12px; color: #6b7280; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e5e7eb; }
+    .status-PENDING { color: #b45309; font-weight: 600; }
+    .status-SYNCED { color: #15803d; font-weight: 600; }
+    .status-CONFLICT { color: #b91c1c; font-weight: 600; }
+    .log-box { background: #111827; color: #e5e7eb; padding: 12px; border-radius: 8px; font-family: monospace; font-size: 12px; max-height: 160px; overflow-y: auto; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>Multi-Branch POS Sync</h1>
+      <small style="color:#6b7280">API: https://6shvzatwd3.execute-api.us-east-1.amazonaws.com</small>
+    </div>
+    <div class="controls">
+      <select id="branchSelect">
+        <option value="STORE_A">STORE_A</option>
+        <option value="STORE_B">STORE_B</option>
+      </select>
+      <span id="networkBadge" class="badge online">ONLINE</span>
+      <button id="toggleOfflineBtn" class="secondary">Giả lập Offline</button>
+      <button id="refreshBtn">Tải tồn kho</button>
+      <button id="syncAllBtn" class="success">Đồng bộ đơn (0)</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Danh mục sản phẩm (<span id="branchLabel">STORE_A</span>)</h2>
+        <div id="productList" class="product-grid"></div>
+      </div>
+
+      <div class="card">
+        <h2>Hàng đợi & Lịch sử đơn hàng (IndexedDB)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Mã đơn</th>
+              <th>Chi nhánh</th>
+              <th>Tổng tiền</th>
+              <th>Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody id="orderTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Giỏ hàng hiện tại</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Sản phẩm</th>
+              <th>SL</th>
+              <th>Ver</th>
+              <th>Thành tiền</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="cartTableBody"></tbody>
+        </table>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px;">
+          <strong>Tổng: <span id="cartTotal">0</span> đ</strong>
+          <button id="checkoutBtn" class="success">Tạo đơn hàng</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Nhật ký đồng bộ (Sync Log)</h2>
+        <div id="logBox" class="log-box">Sẵn sàng...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_BASE = "https://6shvzatwd3.execute-api.us-east-1.amazonaws.com";
+  let isSimulatedOffline = false;
+  let currentBranch = "STORE_A";
+  let products = [];
+  let cart = [];
+  let db;
+
+  // --- IndexedDB Setup ---
+  function initDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open("MultiBranchPOS", 1);
+      req.onupgradeneeded = (e) => {
+        const database = e.target.result;
+        if (!database.objectStoreNames.contains("products")) {
+          database.createObjectStore("products", { keyPath: ["branch_id", "product_id"] });
+        }
+        if (!database.objectStoreNames.contains("orders")) {
+          database.createObjectStore("orders", { keyPath: "order_id" });
+        }
+      };
+      req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+      req.onerror = (e) => reject(e.target.error);
+    });
+  }
+
+  function dbPut(storeName, value) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, "readwrite");
+      tx.objectStore(storeName).put(value);
+      tx.oncomplete = () => resolve();
+      tx.onerror = (e) => reject(e.target.error);
+    });
+  }
+
+  function dbGetAll(storeName) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(storeName, "readonly");
+      const req = tx.objectStore(storeName).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = (e) => reject(e.target.error);
+    });
+  }
+
+  // --- Logging & UI Helpers ---
+  function log(msg) {
+    const box = document.getElementById("logBox");
+    const time = new Date().toLocaleTimeString("vi-VN");
+    box.textContent = `[${time}] ${msg}\n` + box.textContent;
+  }
+
+  function fmt(n) { return Number(n).toLocaleString("vi-VN"); }
+
+  function updateNetworkUI() {
+    const badge = document.getElementById("networkBadge");
+    const btn = document.getElementById("toggleOfflineBtn");
+    if (isSimulatedOffline) {
+      badge.textContent = "OFFLINE (GIẢ LẬP)";
+      badge.className = "badge offline";
+      btn.textContent = "Bật lại Online";
+    } else {
+      badge.textContent = "ONLINE";
+      badge.className = "badge online";
+      btn.textContent = "Giả lập Offline";
+    }
+  }
+
+  // --- Load Products ---
+  async function loadProducts() {
+    document.getElementById("branchLabel").textContent = currentBranch;
+    if (!isSimulatedOffline && navigator.onLine) {
+      try {
+        const res = await fetch(`${API_BASE}/products?branch_id=${currentBranch}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        products = data.products || [];
+        for (const p of products) await dbPut("products", p);
+        log(`Đã tải ${products.length} sản phẩm từ AWS cho ${currentBranch}.`);
+      } catch (err) {
+        log(`Lỗi tải online (${err.message}). Đang đọc cache IndexedDB...`);
+        const all = await dbGetAll("products");
+        products = all.filter(p => p.branch_id === currentBranch);
+      }
+    } else {
+      const all = await dbGetAll("products");
+      products = all.filter(p => p.branch_id === currentBranch);
+      log(`Chế độ Offline: hiển thị ${products.length} sản phẩm từ IndexedDB.`);
+    }
+    renderProducts();
+  }
+
+  function renderProducts() {
+    const el = document.getElementById("productList");
+    if (!products.length) {
+      el.innerHTML = "<p style='color:#6b7280'>Chưa có dữ liệu sản phẩm.</p>";
+      return;
+    }
+    el.innerHTML = products.map(p => `
+      <div class="product-item">
+        <div>
+          <div class="name">${p.product_name}</div>
+          <div class="meta">Mã: ${p.product_id} | Kho: <strong>${p.stock_qty}</strong> | v${p.version}</div>
+          <div style="margin-top:4px; font-weight:600; color:#2563eb;">${fmt(p.price)} đ</div>
+        </div>
+        <button onclick="addToCart('${p.product_id}')">+ Thêm</button>
+      </div>
+    `).join("");
+  }
+
+  // --- Cart ---
+  window.addToCart = function(productId) {
+    const prod = products.find(p => p.product_id === productId);
+    if (!prod) return;
+    const existing = cart.find(c => c.product_id === productId);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      cart.push({
+        product_id: prod.product_id,
+        product_name: prod.product_name,
+        price: Number(prod.price),
+        qty: 1,
+        expected_version: Number(prod.version)
+      });
+    }
+    renderCart();
+  };
+
+  window.removeFromCart = function(productId) {
+    cart = cart.filter(c => c.product_id !== productId);
+    renderCart();
+  };
+
+  function renderCart() {
+    const tbody = document.getElementById("cartTableBody");
+    let total = 0;
+    tbody.innerHTML = cart.map(item => {
+      const sub = item.price * item.qty;
+      total += sub;
+      return `
+        <tr>
+          <td>${item.product_name}</td>
+          <td>${item.qty}</td>
+          <td>v${item.expected_version}</td>
+          <td>${fmt(sub)} đ</td>
+          <td><button class="danger" style="padding:2px 8px;" onclick="removeFromCart('${item.product_id}')">x</button></td>
+        </tr>
+      `;
+    }).join("");
+    document.getElementById("cartTotal").textContent = fmt(total);
+  }
+
+  // --- Create Order (Offline-first) ---
+  async function checkout() {
+    if (!cart.length) return alert("Giỏ hàng đang trống!");
+    const order = {
+      order_id: `ORD-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      branch_id: currentBranch,
+      items: cart.map(i => ({ ...i })),
+      total_amount: cart.reduce((s, i) => s + i.price * i.qty, 0),
+      status: "PENDING",
+      created_at_offline: new Date().toISOString()
+    };
+    await dbPut("orders", order);
+    cart = [];
+    renderCart();
+    log(`Đã lưu đơn ${order.order_id} vào IndexedDB (PENDING).`);
+    await renderOrders();
+
+    if (!isSimulatedOffline && navigator.onLine) {
+      await syncOrder(order);
+    }
+  }
+
+  // --- Sync Orders ---
+  async function syncOrder(order) {
+    try {
+      const res = await fetch(`${API_BASE}/sync/orders`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          order_id: order.order_id,
+          branch_id: order.branch_id,
+          items: order.items,
+          created_at_offline: order.created_at_offline
+        })
+      });
+      const data = await res.json();
+      if (res.status === 200) {
+        order.status = "SYNCED";
+        log(`Đồng bộ THÀNH CÔNG: ${order.order_id}`);
+      } else if (res.status === 409) {
+        order.status = "CONFLICT";
+        log(`XUNG ĐỘT 409 (${order.order_id}): ${data.error || "Version mismatch"}`);
+      } else {
+        log(`Lỗi đồng bộ ${order.order_id}: HTTP ${res.status}`);
+      }
+      await dbPut("orders", order);
+    } catch (err) {
+      log(`Mất kết nối khi đồng bộ ${order.order_id}: ${err.message}`);
+    }
+    await renderOrders();
+    await loadProducts();
+  }
+
+  async function syncAllPending() {
+    if (isSimulatedOffline || !navigator.onLine) {
+      return alert("Đang ở chế độ Offline! Hãy bật lại Online trước khi đồng bộ.");
+    }
+    const allOrders = await dbGetAll("orders");
+    const pending = allOrders.filter(o => o.status === "PENDING");
+    if (!pending.length) return log("Không có đơn PENDING nào cần đồng bộ.");
+    log(`Bắt đầu đồng bộ ${pending.length} đơn hàng...`);
+    for (const o of pending) await syncOrder(o);
+  }
+
+  async function renderOrders() {
+    const orders = (await dbGetAll("orders")).sort((a, b) => b.created_at_offline.localeCompare(a.created_at_offline));
+    const pendingCount = orders.filter(o => o.status === "PENDING").length;
+    document.getElementById("syncAllBtn").textContent = `Đồng bộ đơn (${pendingCount})`;
+    document.getElementById("orderTableBody").innerHTML = orders.map(o => `
+      <tr>
+        <td>${o.order_id}</td>
+        <td>${o.branch_id}</td>
+        <td>${fmt(o.total_amount)} đ</td>
+        <td class="status-${o.status}">${o.status}</td>
+      </tr>
+    `).join("");
+  }
+
+  // --- Events ---
+  document.getElementById("branchSelect").addEventListener("change", (e) => {
+    currentBranch = e.target.value;
+    cart = [];
+    renderCart();
+    loadProducts();
+  });
+  document.getElementById("toggleOfflineBtn").addEventListener("click", () => {
+    isSimulatedOffline = !isSimulatedOffline;
+    updateNetworkUI();
+    log(isSimulatedOffline ? "Đã bật chế độ Giả lập Offline." : "Đã quay lại Online.");
+  });
+  document.getElementById("refreshBtn").addEventListener("click", loadProducts);
+  document.getElementById("checkoutBtn").addEventListener("click", checkout);
+  document.getElementById("syncAllBtn").addEventListener("click", syncAllPending);
+
+  // --- Init ---
+  (async () => {
+    await initDB();
+    updateNetworkUI();
+    await loadProducts();
+    await renderOrders();
+  })();
+</script>
+</body>
+</html>
