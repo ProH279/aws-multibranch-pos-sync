@@ -63,3 +63,15 @@
 - Cấu hình CORS (`Access-Control-Allow-Origin: *`, `Access-Control-Allow-Headers: content-type`, methods `GET, POST, OPTIONS`) cho phép Web POS client gọi API từ `http://localhost:8000`.
 - Khắc phục lỗi `ERR_TIMED_OUT` khi gọi endpoint `execute-api.us-east-1.amazonaws.com` (bị treo bước TLS handshake do mạng hiện tại) bằng cách bật Cloudflare WARP (`Traffic and DNS (UDP)`).
 - Kiểm thử thành công Optimistic Locking: 2 tab trình duyệt gửi đơn cùng `version` của sản phẩm `P002` — đơn đầu `SYNCED` (tồn kho giảm từ `15` xuống `14`, tăng lên `v2`), đơn sau bị từ chối với mã `409 CONFLICT`.
+## Tuần 3 — Báo cáo doanh thu và giám sát trên AWS (24/12/2026)
+
+| Hạng mục | Kết quả | Minh chứng |
+| --- | --- | --- |
+| Lambda và S3 | `pos-export-orders` xuất 4 đơn `SYNCED` sang `orders/orders.json`, tổng 132.000 đồng. | [Cấu hình Lambda](evidence/week3/01_lambda_export_config.png), [kết quả chạy](evidence/week3/02_lambda_export_success.png), [tệp S3](evidence/week3/03_s3_orders_json.png) |
+| AWS Glue | `pos-orders-crawler` hoàn tất trong 37 giây và cập nhật Data Catalog trong `pos_analytics_db`. | [Lần chạy crawler](evidence/week3/04_glue_crawler_success.png), [schema](evidence/week3/05_glue_table_schema.png) |
+| Athena | Truy vấn doanh thu theo chi nhánh và đối chiếu tổng 4 đơn, 132.000 đồng với Lambda. | [Doanh thu theo chi nhánh](evidence/week3/06_athena_revenue_branch.png), [đối chiếu tổng](evidence/week3/07_athena_revenue_reconciliation.png) |
+| CloudWatch | Log ghi nhận hai lần xuất thành công. Đã cấu hình alarm `pos-export-orders-errors` theo ngưỡng `Errors >= 1` trong 5 phút. Tại thời điểm chụp ảnh, alarm ở trạng thái `Insufficient data`. | [CloudWatch Logs](evidence/week3/09_cloudwatch_logs.png), [cấu hình alarm](evidence/week3/10_cloudwatch_alarm.png) |
+
+**Thời lượng thực tế tuần 3:** Chờ bổ sung từ nhật ký cá nhân.
+
+**Hỗ trợ AI:** ChatGPT hỗ trợ soạn mã Lambda xuất dữ liệu, truy vấn SQL, hướng dẫn cấu hình và tổng hợp minh chứng. Sinh viên triển khai và kiểm thử trên AWS Learner Lab.
