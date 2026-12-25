@@ -78,19 +78,63 @@ def get_products(branch_id):
     return response(200, {"branch_id": branch_id, "products": res.get("Items", [])})
 
 
+def validate_order(payload):
+    """Return an error message if an order cannot be written safely."""
+    if not isinstance(payload, dict):
+        return "Order must be a JSON object"
+
+    for field in ("branch_id", "order_id"):
+        value = payload.get(field)
+        if not isinstance(value, str) or not value.strip() or len(value.encode("utf-8", errors="replace")) > 255:
+            return f"{field} must be a non-empty string of at most 255 bytes"
+
+    if "created_at_offline" in payload:
+        timestamp = payload["created_at_offline"]
+        try:
+            if datetime.fromisoformat(timestamp).utcoffset() is None:
+                return "created_at_offline must include a timezone"
+        except (TypeError, ValueError):
+            return "created_at_offline must be an ISO 8601 timestamp"
+
+    items = payload.get("items")
+    # Reserve one of DynamoDB's 100 transaction actions for the order.
+    if not isinstance(items, list) or not 1 <= len(items) <= 99:
+        return "items must contain between 1 and 99 products"
+
+    product_ids = set()
+    for index, item in enumerate(items):
+        if not isinstance(item, dict):
+            return f"items[{index}] must be an object"
+
+        product_id = item.get("product_id")
+        if not isinstance(product_id, str) or not product_id.strip() or len(product_id.encode("utf-8", errors="replace")) > 255:
+            return f"items[{index}].product_id must be a non-empty string of at most 255 bytes"
+        if product_id in product_ids:
+            return f"Duplicate product_id at items[{index}]"
+        product_ids.add(product_id)
+
+        for field, minimum in (("qty", 1), ("price", 0), ("expected_version", 1)):
+            value = item.get(field)
+            if type(value) is not int or not minimum <= value <= 2**53 - 1:
+                return f"items[{index}].{field} must be an integer between {minimum} and 9007199254740991"
+
+    return None
+
+
 def sync_order(payload):
     """
     Đồng bộ 1 đơn hàng bằng DynamoDB Transaction (Atomic):
     - Kiểm tra version (Optimistic Locking) và tồn kho >= số lượng mua cho từng sản phẩm.
     - Ghi đơn hàng vào bảng Orders (chống trùng lặp bằng attribute_not_exists).
     """
-    branch_id = payload.get("branch_id")
+    error = validate_order(payload)
+    if error:
+        return response(400, {"error": error})
+
+    branch_id = payload["branch_id"]
     order_id = payload.get("order_id")
     items = payload.get("items", [])
     created_at_offline = payload.get("created_at_offline", datetime.now(timezone.utc).isoformat())
-
-    if not branch_id or not order_id or not items:
-        return response(400, {"error": "Missing branch_id, order_id, or items"})
 
     now = datetime.now(timezone.utc).isoformat()
     total_amount = sum(int(i["price"]) * int(i["qty"]) for i in items)
@@ -183,7 +227,10 @@ def lambda_handler(event, context):
 
     if method == "POST" and path.endswith("/sync/orders"):
         raw_body = event.get("body") or "{}"
-        payload = json.loads(raw_body) if isinstance(raw_body, str) else raw_body
+        try:
+            payload = json.loads(raw_body) if isinstance(raw_body, str) else raw_body
+        except ValueError:
+            return response(400, {"error": "Invalid JSON body"})
         return sync_order(payload)
 
     return response(404, {"error": f"Route not found: {method} {path}"})

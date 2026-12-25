@@ -71,7 +71,21 @@
 | AWS Glue | `pos-orders-crawler` hoàn tất trong 37 giây và cập nhật Data Catalog trong `pos_analytics_db`. | [Lần chạy crawler](evidence/week3/04_glue_crawler_success.png), [schema](evidence/week3/05_glue_table_schema.png) |
 | Athena | Truy vấn doanh thu theo chi nhánh và đối chiếu tổng 4 đơn, 132.000 đồng với Lambda. | [Doanh thu theo chi nhánh](evidence/week3/06_athena_revenue_branch.png), [đối chiếu tổng](evidence/week3/07_athena_revenue_reconciliation.png) |
 | CloudWatch | Log ghi nhận hai lần xuất thành công. Đã cấu hình alarm `pos-export-orders-errors` theo ngưỡng `Errors >= 1` trong 5 phút. Tại thời điểm chụp ảnh, alarm ở trạng thái `Insufficient data`. | [CloudWatch Logs](evidence/week3/09_cloudwatch_logs.png), [cấu hình alarm](evidence/week3/10_cloudwatch_alarm.png) |
+| Kiểm tra đầu vào API | `POST /sync/orders` trả `400` với `qty: 0` và trả `200 SYNCED` cho đơn `W3-VALIDATION-200-01` của `STORE_A`, trị giá 29.000 đồng. Qua GET sau khi đồng bộ, sinh viên xác nhận tồn kho P001 giảm 17 → 16 và phiên bản tăng 4 → 5. | [Phản hồi 400](evidence/week3/08a_api_validation_400.png), [phản hồi 200](evidence/week3/08b_api_validation_200.png) |
+| Kiểm thử tích hợp | Chạy lại Lambda xuất dữ liệu và truy vấn Athena. Kết quả tăng từ 4 đơn / 132.000 đồng lên 5 đơn / 161.000 đồng, khớp với đơn mới trị giá 29.000 đồng. | [Lambda xuất lại](evidence/week3/11_lambda_reexport_5_orders.png), [Athena đối chiếu](evidence/week3/12_athena_reconciliation_5_orders.png) |
 
-**Thời lượng thực tế tuần 3:** Chờ bổ sung từ nhật ký cá nhân.
+### Phân bổ thời gian dự kiến
+
+| Hạng mục | Dự kiến |
+| --- | ---: |
+| Viết, triển khai Lambda xuất đơn và kiểm tra tệp S3 | 1,5 giờ |
+| Thiết lập Glue, crawler và kiểm tra schema | 1 giờ |
+| Viết truy vấn Athena và đối chiếu dữ liệu ban đầu | 1 giờ |
+| Kiểm tra CloudWatch Logs và cấu hình alarm | 1 giờ |
+| Bổ sung kiểm tra đầu vào, sửa lỗi deploy và kiểm thử API | 2 giờ |
+| Kiểm thử tích hợp sau đơn mới và tổng hợp minh chứng | 1,5 giờ |
+| **Tổng dự kiến** | **8 giờ** |
+
+**Tổng thời lượng thực tế tuần 3:** 8 giờ, do sinh viên xác nhận. Thời lượng từng hạng mục trong bảng là ước tính.
 
 **Hỗ trợ AI:** ChatGPT hỗ trợ soạn mã Lambda xuất dữ liệu, truy vấn SQL, hướng dẫn cấu hình và tổng hợp minh chứng. Sinh viên triển khai và kiểm thử trên AWS Learner Lab.
