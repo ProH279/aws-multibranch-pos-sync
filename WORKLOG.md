@@ -48,7 +48,7 @@
 | Giai đoạn 2 | Tạo HTTP API Gateway `pos-sync-api`, cấu hình routes `GET /products` & `POST /sync/orders`, bật CORS | **2.0 giờ** | [`9810ced`](https://github.com/ProH279/aws-multibranch-pos-sync/commit/9810ced) | [03a_apigateway_routes.png](evidence/week2/03a_apigateway_routes.png)<br>[03b_apigateway_cors_url.png](evidence/week2/03b_apigateway_cors_url.png) |
 | Giai đoạn 2 | Kiểm thử endpoint `GET /products?branch_id=STORE_A` trên trình duyệt trả về JSON 5 sản phẩm | **0.5 giờ** | [`9810ced`](https://github.com/ProH279/aws-multibranch-pos-sync/commit/9810ced) | [04_api_test_get_products.png](evidence/week2/04_api_test_get_products.png) |
 | Giai đoạn 3 | Xây dựng giao diện Web POS Offline-first (`frontend/index.html`) sử dụng IndexedDB queue & kết nối API Gateway | **1.5 giờ** | [`7ddd084`](https://github.com/ProH279/aws-multibranch-pos-sync/commit/7ddd084) | [frontend/index.html](frontend/index.html) |
-| Giai đoạn 3 | Kiểm thử đồng bộ Online/Offline (`PENDING` → `SYNCED`) & kịch bản xung đột `409 CONFLICT` (2 tab trình duyệt), hoàn thiện `WORKLOG.md` | **1.0 giờ** | *(commit docs cuối)* | [05_web_pos_synced.png](evidence/week2/05_web_pos_synced.png)<br>[06_web_pos_conflict_409.png](evidence/week2/06_web_pos_conflict_409.png) |
+| Giai đoạn 3 | Kiểm thử đồng bộ Online/Offline (`PENDING` → `SYNCED`) & kịch bản xung đột `409 CONFLICT` (2 tab trình duyệt), hoàn thiện `WORKLOG.md` | **1.0 giờ** | [`ffe6497`](https://github.com/ProH279/aws-multibranch-pos-sync/commit/ffe6497) | [05_web_pos_synced.png](evidence/week2/05_web_pos_synced.png)<br>[06_web_pos_conflict_409.png](evidence/week2/06_web_pos_conflict_409.png) |
 | **Tổng cộng** | **Hoàn thành mục tiêu Tuần 2** | **8.0 giờ** | | |
 
 ### 2. Thông số triển khai Backend
