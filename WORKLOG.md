@@ -89,3 +89,18 @@
 **Tổng thời lượng thực tế tuần 3:** 8 giờ, do sinh viên xác nhận. Thời lượng từng hạng mục trong bảng là ước tính.
 
 **Hỗ trợ AI:** ChatGPT hỗ trợ soạn mã Lambda xuất dữ liệu, truy vấn SQL, hướng dẫn cấu hình và tổng hợp minh chứng. Sinh viên triển khai và kiểm thử trên AWS Learner Lab.
+
+## Tuần 4 — Kiểm thử tích hợp, demo và dọn tài nguyên (01/01/2027)
+
+**Vai trò:** Sinh viên thực hiện kiểm thử Web POS và AWS Learner Lab, quay video demo và dọn tài nguyên. ChatGPT hỗ trợ hướng dẫn kiểm thử, đối chiếu kết quả và tổng hợp minh chứng.
+
+| Hạng mục | Kết quả | Minh chứng |
+| --- | --- | --- |
+| Tạo đơn khi giả lập offline | Đơn `ORD-1798749874647-622` của `STORE_A`, trị giá 29.000 đồng, được lưu vào IndexedDB với trạng thái `PENDING`. | [Đơn PENDING](evidence/week4/01_offline_order_pending.png) |
+| Đồng bộ khi online | Cùng đơn chuyển sang `SYNCED`, hàng đợi còn 0 đơn. Tồn kho `P001` giảm 16 → 15, phiên bản tăng v5 → v6. | [Đơn SYNCED](evidence/week4/02_offline_order_synced.png) |
+| Đối chiếu Lambda và Athena | Lambda xuất 6 đơn lên S3. Athena ghi nhận 6 dòng, 6 mã đơn duy nhất và tổng 190.000 đồng, tăng 1 đơn và 29.000 đồng so với cuối tuần 3. | [Kết quả Lambda](evidence/week4/03_lambda_export_after_offline_sync.png), [Kết quả Athena](evidence/week4/04_athena_reconciliation_after_offline_sync.png) |
+| Rà soát chi phí | Learner Lab hiển thị đã sử dụng 0,10 USD trên hạn mức 50 USD tại thời điểm chụp. | [Ngân sách Learner Lab](evidence/week4/05_lab_budget.png) |
+| Quay demo | Sinh viên đã quay video trình bày luồng tạo đơn offline, đồng bộ và đối chiếu doanh thu. | Video lưu riêng. |
+| Dọn tài nguyên | AWS xác nhận xóa API `pos-sync-api` và Glue crawler `pos-orders-crawler`. | [Xóa API Gateway](evidence/week4/06a_cleanup_api_gateway.png), [Xóa Glue crawler](evidence/week4/09a_cleanup_glue_crawler.png) |
+
+**Thời lượng thực tế tuần 4:** Chờ sinh viên xác nhận. Phần dọn dẹp sẽ bổ sung khi có minh chứng cho các tài nguyên còn lại.
