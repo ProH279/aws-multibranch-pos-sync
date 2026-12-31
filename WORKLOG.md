@@ -102,5 +102,20 @@
 | Rà soát chi phí | Learner Lab hiển thị đã sử dụng 0,10 USD trên hạn mức 50 USD tại thời điểm chụp. | [Ngân sách Learner Lab](evidence/week4/05_lab_budget.png) |
 | Quay demo | Sinh viên đã quay video trình bày luồng tạo đơn offline, đồng bộ và đối chiếu doanh thu. | Video lưu riêng. |
 | Dọn tài nguyên | AWS xác nhận xóa API `pos-sync-api` và Glue crawler `pos-orders-crawler`. | [Xóa API Gateway](evidence/week4/06a_cleanup_api_gateway.png), [Xóa Glue crawler](evidence/week4/09a_cleanup_glue_crawler.png) |
+| Dọn Glue Catalog và Lambda | Xóa database `pos_analytics_db` và hai hàm Lambda của đồ án. | [Glue Catalog](evidence/week4/09b_cleanup_glue_catalog.png), [Lambda](evidence/week4/06b_cleanup_lambda.png) |
+| Dọn CloudWatch | Xóa alarm và hai log group Lambda của đồ án. | [Alarm](evidence/week4/10a_cleanup_cloudwatch_alarm.png), [Log groups](evidence/week4/10b_cleanup_cloudwatch_logs.png) |
+| Dọn DynamoDB và S3 | Xóa hai bảng `Inventory`, `Orders` và bucket `pos-multibranch-datalake-24110017`. | [DynamoDB](evidence/week4/07_cleanup_dynamodb.png), [S3](evidence/week4/08_cleanup_s3.png) |
+| Kết thúc Learner Lab | Sau khi dọn tài nguyên, Learner Lab hiển thị 0,10 USD đã dùng trên hạn mức 50 USD. Bộ đếm phiên về 00:00. | [Ngân sách cuối buổi](evidence/week4/11_lab_budget_final.png), [Kết thúc phiên](evidence/week4/12_end_lab.png) |
 
-**Thời lượng thực tế tuần 4:** Chờ sinh viên xác nhận. Phần dọn dẹp sẽ bổ sung khi có minh chứng cho các tài nguyên còn lại.
+### Phân bổ thời gian ước tính
+
+| Công việc | Thời lượng ước tính |
+| --- | ---: |
+| Khởi chạy Web POS, xử lý lỗi đường dẫn và kiểm thử offline → online | 2 giờ |
+| Kiểm tra tồn kho, chạy Lambda và đối chiếu Athena | 1,5 giờ |
+| Chuẩn bị kịch bản, quay và xem lại video demo | 1,5 giờ |
+| Rà soát ngân sách, dọn tài nguyên và kết thúc Learner Lab | 2 giờ |
+| Tổng hợp minh chứng và cập nhật WORKLOG | 1 giờ |
+| **Tổng phân bổ** | **8 giờ** |
+
+**Tổng thời lượng thực tế tuần 4:** 8 giờ, do sinh viên xác nhận. Thời lượng từng hạng mục, bao gồm thời gian làm video demo, là ước tính.
